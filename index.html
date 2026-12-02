@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox Lookup</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #111; color: #eee; display: flex; flex-direction: column; align-items: center; padding: 40px 16px; margin: 0; }
+  form { display: flex; gap: 8px; width: 100%; max-width: 400px; }
+  input { flex: 1; padding: 12px; font-size: 16px; border-radius: 8px; border: none; }
+  button { padding: 12px 16px; font-size: 16px; border: none; border-radius: 8px; background: #0a84ff; color: #fff; }
+  #result { margin-top: 24px; text-align: center; }
+  #result img { width: 150px; height: 150px; border-radius: 50%; background: #333; }
+  #result a { color: #0a84ff; }
+</style>
+</head>
+<body>
+  <h1>Roblox Lookup</h1>
+  <form id="form">
+    <input id="username" placeholder="Username" autocomplete="off" autocapitalize="off" required>
+    <button type="submit">Search</button>
+  </form>
+  <div id="result"></div>
+
+<script>
+const PROXY_URL = 'https://robloxlookip.broswe.workers.dev';
+const result = document.getElementById('result');
+
+document.getElementById('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('username').value.trim();
+  if (!name) return;
+  result.textContent = 'Searching...';
+
+  try {
+    const r = await fetch(PROXY_URL + '/?username=' + encodeURIComponent(name));
+    if (r.status === 404) { result.textContent = 'User not found.'; return; }
+    if (!r.ok) throw new Error('Status ' + r.status);
+    const user = await r.json();
+
+    result.innerHTML = '';
+    if (user.image) {
+      const img = document.createElement('img');
+      img.src = user.image;
+      img.alt = user.name;
+      result.appendChild(img);
+    }
+    const title = document.createElement('h2');
+    title.textContent = user.displayName;
+    const info = document.createElement('p');
+    info.textContent = '@' + user.name + ' | ID ' + user.id;
+    const link = document.createElement('a');
+    link.href = 'https://www.roblox.com/users/' + user.id + '/profile';
+    link.target = '_blank';
+    link.textContent = 'Open Roblox profile';
+    result.append(title, info, link);
+  } catch (err) {
+    result.textContent = 'Something went wrong. Try again.';
+  }
+});
+</script>
+</body>
+</html>
